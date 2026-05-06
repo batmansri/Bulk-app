@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>BULK UP | 90-Day Elite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fcfcfc; color: #1a1a1a; }
+        .iphone-container { max-width: 393px; margin: 0 auto; min-height: 100vh; padding: 60px 24px; }
+        .glass-card { background: white; border-radius: 30px; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 20px rgba(0,0,0,0.01); }
+        .btn-black { background: #1a1a1a; color: white; border-radius: 20px; padding: 20px; width: 100%; font-weight: 700; transition: 0.2s; }
+        .btn-black:active { transform: scale(0.96); }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="iphone-container">
+    <div id="onboarding" class="space-y-10 pt-10 text-center">
+        <div>
+            <h1 class="text-4xl font-extrabold tracking-tighter italic">Bulk Up.</h1>
+            <p class="text-gray-400 font-medium">Ultimate 90-Day Transformation</p>
+        </div>
+        <div class="glass-card p-8 space-y-4">
+            <input type="number" id="h" placeholder="Height (cm)" class="w-full p-4 bg-gray-50 border-none rounded-2xl outline-none">
+            <input type="number" id="w" placeholder="Weight (kg)" class="w-full p-4 bg-gray-50 border-none rounded-2xl outline-none">
+            <input type="date" id="startDate" class="w-full p-4 bg-gray-50 border-none rounded-2xl outline-none">
+            <p class="text-[10px] text-gray-400 uppercase font-bold">Select Start Date to track 90 Days</p>
+            <button onclick="start90DayPlan()" class="btn-black mt-4">Generate 90-Day Engine</button>
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden space-y-8">
+        <header class="flex justify-between items-center">
+            <div>
+                <h2 id="dayCountDisplay" class="text-3xl font-extrabold">Day 1</h2>
+                <p id="phaseDisplay" class="text-xs font-bold text-orange-500 uppercase tracking-widest">Phase 1: Foundation</p>
+            </div>
+            <div class="text-right">
+                <p id="waterGoal" class="text-lg font-bold">2.8L</p>
+                <p class="text-[10px] font-bold text-gray-400 uppercase">Daily Water</p>
+            </div>
+        </header>
+
+        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+            <div id="progressBar" class="bg-black h-full" style="width: 1%"></div>
+        </div>
+
+        <div class="space-y-4">
+            <h3 class="text-xl font-bold flex items-center gap-2">🥘 Kerala Diet <span class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded-full uppercase">Bulk Mode</span></h3>
+            <div id="foodList" class="space-y-3"></div>
+            <div id="snackBox" class="glass-card p-5 border-l-4 border-orange-400">
+                <p class="text-[10px] font-bold text-gray-400 uppercase">Bulk Snack</p>
+                <p id="snackText" class="font-bold text-sm"></p>
+            </div>
+        </div>
+
+        <div class="p-8 bg-black text-white rounded-[40px] shadow-2xl space-y-6 relative overflow-hidden">
+            <div class="relative z-10">
+                <h3 class="text-2xl font-bold italic mb-4">Daily Grind</h3>
+                <ul id="workoutList" class="space-y-4 text-sm font-medium opacity-90"></ul>
+            </div>
+            <div class="absolute -right-5 -bottom-5 w-24 h-24 bg-white/5 rounded-full"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const diet = [
+        { t: "Breakfast", m: ["Puttu & Kadala", "Appam & Egg Roast", "Oats & Peanut Butter", "Steamed Banana & Eggs"] },
+        { t: "Lunch", m: ["Rice, Fish & Thoran", "Rice, Omelette & Avial", "Rice & Paneer Roast", "Rice & Beef Stir-fry"] },
+        { t: "Dinner", m: ["Chapati & Chicken Kurma", "Dosa & Chutney", "Bread & Boiled Eggs", "Kanji & Green Gram"] }
+    ];
+    const snacks = ["Roasted Nuts", "Banana & PB", "Roasted Kadala", "Protein Milk", "Egg Sandwich"];
+
+    function start90DayPlan() {
+        const start = new Date(document.getElementById('startDate').value);
+        if(!start || isNaN(start)) return alert("Please select a start date!");
+
+        const today = new Date();
+        const diffTime = Math.abs(today - start);
+        let dayNum = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (dayNum > 92) dayNum = 92; 
+        if (dayNum < 1) dayNum = 1;
+
+        const w = document.getElementById('w').value;
+        document.getElementById('waterGoal').innerText = (w * 0.04).toFixed(1) + " L";
+        document.getElementById('dayCountDisplay').innerText = `Day ${dayNum}`;
+        document.getElementById('progressBar').style.width = (dayNum / 90 * 100) + "%";
+
+        loadContent(dayNum);
+        document.getElementById('onboarding').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+    }
+
+    function loadContent(day) {
+        // Diet Shuffler
+        document.getElementById('foodList').innerHTML = diet.map(f => `
+            <div class="glass-card p-5 flex justify-between items-center">
+                <div><p class="text-[9px] font-bold text-gray-400 uppercase">${f.t}</p><p class="font-bold text-sm">${f.m[day % 4]}</p></div>
+            </div>
+        `).join('');
+        document.getElementById('snackText').innerText = snacks[day % 5];
+
+        // 90-Day Workout Progression Logic
+        let phase = "";
+        let moves = [];
+        let multiplier = 1 + (day * 0.05); // Difficulty increases 5% daily
+
+        if (day <= 30) {
+            phase = "Phase 1: Foundation";
+            moves = [`Bodyweight Squats: 3 x ${Math.floor(10 + (day/2))}`, `Glute Bridges: 3 x ${Math.floor(12 + (day/2))}`, `Knee Pushups: 3 x ${Math.floor(8 + (day/4))}`, `Plank: ${30 + day}s`];
+        } else if (day <= 60) {
+            phase = "Phase 2: The Build";
+            moves = [`Bulgarian Split Squats: 3 x ${Math.floor(8 + (day/5))}`, `Single Leg Bridges: 3 x ${Math.floor(10 + (day/5))}`, `Full Pushups: 3 x ${Math.floor(5 + (day/10))}`, `Side Plank: ${20 + (day/2)}s`];
+        } else {
+            phase = "Phase 3: The Peak";
+            moves = [`Jump Squats: 4 x ${Math.floor(10 + (day/10))}`, `Walking Lunges: 4 x ${Math.floor(15 + (day/5))}`, `Diamond Pushups: 3 x ${Math.floor(5 + (day/15))}`, `Mountain Climbers: ${45 + day}s`];
+        }
+
+        document.getElementById('phaseDisplay').innerText = phase;
+        document.getElementById('workoutList').innerHTML = moves.map(m => `<li class="flex items-center gap-3"><div class="w-2 h-2 bg-green-400 rounded-full"></div>${m}</li>`).join('');
+    }
+</script>
+
+</body>
+      </html>
+  
