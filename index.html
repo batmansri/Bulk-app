@@ -11,121 +11,147 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fcfcfc; color: #1a1a1a; }
         .iphone-container { max-width: 393px; margin: 0 auto; min-height: 100vh; padding: 60px 24px; }
         .glass-card { background: white; border-radius: 30px; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 20px rgba(0,0,0,0.01); }
-        .btn-black { background: #1a1a1a; color: white; border-radius: 20px; padding: 20px; width: 100%; font-weight: 700; transition: 0.2s; }
-        .btn-black:active { transform: scale(0.96); }
+        .btn-black { background: #1a1a1a; color: white; border-radius: 20px; padding: 18px; width: 100%; font-weight: 700; transition: 0.2s; }
+        .btn-outline { border: 2px solid #1a1a1a; border-radius: 20px; padding: 18px; width: 100%; font-weight: 700; }
         .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
 <div class="iphone-container">
+    <!-- ONBOARDING (Only shows first time) -->
     <div id="onboarding" class="space-y-10 pt-10 text-center">
         <div>
             <h1 class="text-4xl font-extrabold tracking-tighter italic">Bulk Up.</h1>
-            <p class="text-gray-400 font-medium">Ultimate 90-Day Transformation</p>
+            <p class="text-gray-400 font-medium">Personalized for Your Growth</p>
         </div>
         <div class="glass-card p-8 space-y-4">
-            <input type="number" id="h" placeholder="Height (cm)" class="w-full p-4 bg-gray-50 border-none rounded-2xl outline-none">
-            <input type="number" id="w" placeholder="Weight (kg)" class="w-full p-4 bg-gray-50 border-none rounded-2xl outline-none">
-            <input type="date" id="startDate" class="w-full p-4 bg-gray-50 border-none rounded-2xl outline-none">
-            <p class="text-[10px] text-gray-400 uppercase font-bold">Select Start Date to track 90 Days</p>
-            <button onclick="start90DayPlan()" class="btn-black mt-4">Generate 90-Day Engine</button>
+            <p class="text-sm font-bold">154cm | 32kg | 1kg Dumbbells</p>
+            <button onclick="setupApp()" class="btn-black mt-4">Start Day 1</button>
         </div>
     </div>
 
+    <!-- DASHBOARD -->
     <div id="dashboard" class="hidden space-y-8">
         <header class="flex justify-between items-center">
             <div>
-                <h2 id="dayCountDisplay" class="text-3xl font-extrabold">Day 1</h2>
-                <p id="phaseDisplay" class="text-xs font-bold text-orange-500 uppercase tracking-widest">Phase 1: Foundation</p>
+                <h2 id="dayCountDisplay" class="text-3xl font-extrabold italic">Day 1</h2>
+                <p id="splitDisplay" class="text-xs font-bold text-orange-500 uppercase tracking-widest">Push Day</p>
             </div>
             <div class="text-right">
-                <p id="waterGoal" class="text-lg font-bold">2.8L</p>
-                <p class="text-[10px] font-bold text-gray-400 uppercase">Daily Water</p>
+                <p class="text-lg font-bold text-green-600">2200 kcal</p>
+                <p class="text-[10px] font-bold text-gray-400 uppercase">Bulk Target</p>
             </div>
         </header>
 
+        <!-- PROGRESS -->
         <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
-            <div id="progressBar" class="bg-black h-full" style="width: 1%"></div>
+            <div id="progressBar" class="bg-black h-full transition-all duration-500"></div>
         </div>
 
+        <!-- DIET -->
         <div class="space-y-4">
-            <h3 class="text-xl font-bold flex items-center gap-2">🥘 Kerala Diet <span class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded-full uppercase">Bulk Mode</span></h3>
+            <h3 class="text-xl font-bold">🍳 High Protein Fuel</h3>
             <div id="foodList" class="space-y-3"></div>
-            <div id="snackBox" class="glass-card p-5 border-l-4 border-orange-400">
-                <p class="text-[10px] font-bold text-gray-400 uppercase">Bulk Snack</p>
-                <p id="snackText" class="font-bold text-sm"></p>
-            </div>
         </div>
 
-        <div class="p-8 bg-black text-white rounded-[40px] shadow-2xl space-y-6 relative overflow-hidden">
-            <div class="relative z-10">
-                <h3 class="text-2xl font-bold italic mb-4">Daily Grind</h3>
-                <ul id="workoutList" class="space-y-4 text-sm font-medium opacity-90"></ul>
-            </div>
-            <div class="absolute -right-5 -bottom-5 w-24 h-24 bg-white/5 rounded-full"></div>
+        <!-- WORKOUT -->
+        <div class="p-8 bg-black text-white rounded-[40px] shadow-2xl space-y-6">
+            <h3 class="text-2xl font-bold italic">Today's Grind</h3>
+            <ul id="workoutList" class="space-y-4 text-sm font-medium opacity-90"></ul>
         </div>
+
+        <!-- NAVIGATION -->
+        <div class="pt-4 flex gap-3">
+            <button onclick="prevDay()" class="btn-outline w-1/3 text-sm">Back</button>
+            <button onclick="nextDay()" class="btn-black w-2/3 text-sm">I Finished Day!</button>
+        </div>
+        <button onclick="resetApp()" class="w-full text-[10px] text-gray-300 font-bold uppercase mt-4">Reset Progress</button>
     </div>
 </div>
 
 <script>
+    // Logic: 6 Day Split (Push/Pull/Legs/Glutes/Push/Pull + Rest)
+    const splits = ["Push (Arms/Chest)", "Pull (Back/Biceps)", "Legs (Quads/Calves)", "Glutes & Abs", "Push (Focus Triceps)", "Pull (Focus Biceps)", "Rest & Recover"];
+
     const diet = [
-        { t: "Breakfast", m: ["Puttu & Kadala", "Appam & Egg Roast", "Oats & Peanut Butter", "Steamed Banana & Eggs"] },
-        { t: "Lunch", m: ["Rice, Fish & Thoran", "Rice, Omelette & Avial", "Rice & Paneer Roast", "Rice & Beef Stir-fry"] },
-        { t: "Dinner", m: ["Chapati & Chicken Kurma", "Dosa & Chutney", "Bread & Boiled Eggs", "Kanji & Green Gram"] }
+        { t: "Breakfast", m: ["Puttu, Kadala & 2 Eggs", "Appam, Fish Curry & Yogurt", "Oats with Milk, Nuts & Dates"] },
+        { t: "Lunch", m: ["Rice, Paneer Butter Masala & Curd", "Rice, Soya Chunks & Omelette", "Rice, Fish Curry & Ghee"] },
+        { t: "Snack", m: ["Banana with Peanut Butter", "Dates & Handful of Nuts", "Yogurt with Sliced Banana"] },
+        { t: "Dinner", m: ["Bread, Butter, Cheese & Boiled Eggs", "Puttu & Banana with Milk", "Dosa/Appam with Paneer Roast"] }
     ];
-    const snacks = ["Roasted Nuts", "Banana & PB", "Roasted Kadala", "Protein Milk", "Egg Sandwich"];
 
-    function start90DayPlan() {
-        const start = new Date(document.getElementById('startDate').value);
-        if(!start || isNaN(start)) return alert("Please select a start date!");
+    let currentDay = parseInt(localStorage.getItem('bulkDay')) || 1;
 
-        const today = new Date();
-        const diffTime = Math.abs(today - start);
-        let dayNum = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        if (dayNum > 92) dayNum = 92; 
-        if (dayNum < 1) dayNum = 1;
+    function setupApp() {
+        localStorage.setItem('bulkDay', 1);
+        render();
+    }
 
-        const w = document.getElementById('w').value;
-        document.getElementById('waterGoal').innerText = (w * 0.04).toFixed(1) + " L";
-        document.getElementById('dayCountDisplay').innerText = `Day ${dayNum}`;
-        document.getElementById('progressBar').style.width = (dayNum / 90 * 100) + "%";
+    function nextDay() {
+        if(currentDay < 92) {
+            currentDay++;
+            localStorage.setItem('bulkDay', currentDay);
+            render();
+            window.scrollTo(0,0);
+        }
+    }
 
-        loadContent(dayNum);
+    function prevDay() {
+        if(currentDay > 1) {
+            currentDay--;
+            localStorage.setItem('bulkDay', currentDay);
+            render();
+        }
+    }
+
+    function resetApp() {
+        if(confirm("Reset to Day 1?")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    function render() {
         document.getElementById('onboarding').classList.add('hidden');
         document.getElementById('dashboard').classList.remove('hidden');
-    }
+        
+        document.getElementById('dayCountDisplay').innerText = `Day ${currentDay}`;
+        document.getElementById('progressBar').style.width = (currentDay / 90 * 100) + "%";
+        
+        const dayIdx = (currentDay - 1) % 7;
+        document.getElementById('splitDisplay').innerText = splits[dayIdx];
 
-    function loadContent(day) {
-        // Diet Shuffler
+        // Diet Shuffle
         document.getElementById('foodList').innerHTML = diet.map(f => `
-            <div class="glass-card p-5 flex justify-between items-center">
-                <div><p class="text-[9px] font-bold text-gray-400 uppercase">${f.t}</p><p class="font-bold text-sm">${f.m[day % 4]}</p></div>
+            <div class="glass-card p-4 flex justify-between items-center">
+                <div><p class="text-[9px] font-bold text-gray-400 uppercase">${f.t}</p><p class="font-bold text-sm">${f.m[currentDay % 3]}</p></div>
             </div>
         `).join('');
-        document.getElementById('snackText').innerText = snacks[day % 5];
 
-        // 90-Day Workout Progression Logic
-        let phase = "";
-        let moves = [];
-        let multiplier = 1 + (day * 0.05); // Difficulty increases 5% daily
+        // Progressive Overload Workout Logic
+        // Reps increase slightly every week
+        const weekNum = Math.ceil(currentDay / 7);
+        const addedReps = Math.floor(currentDay / 10); 
+        let workout = [];
 
-        if (day <= 30) {
-            phase = "Phase 1: Foundation";
-            moves = [`Bodyweight Squats: 3 x ${Math.floor(10 + (day/2))}`, `Glute Bridges: 3 x ${Math.floor(12 + (day/2))}`, `Knee Pushups: 3 x ${Math.floor(8 + (day/4))}`, `Plank: ${30 + day}s`];
-        } else if (day <= 60) {
-            phase = "Phase 2: The Build";
-            moves = [`Bulgarian Split Squats: 3 x ${Math.floor(8 + (day/5))}`, `Single Leg Bridges: 3 x ${Math.floor(10 + (day/5))}`, `Full Pushups: 3 x ${Math.floor(5 + (day/10))}`, `Side Plank: ${20 + (day/2)}s`];
+        if(dayIdx === 0 || dayIdx === 4) { // PUSH
+            workout = [`DB Shoulder Press: 3 x ${10+addedReps}`, `DB Lateral Raises: 3 x ${12+addedReps}`, `Tricep Extensions: 3 x ${15+addedReps}`, `Floor Pushups: 3 x Max`];
+        } else if(dayIdx === 1 || dayIdx === 5) { // PULL
+            workout = [`DB Bicep Curls: 4 x ${12+addedReps}`, `DB Hammer Curls: 3 x ${10+addedReps}`, `Dumbbell Rows: 3 x ${12+addedReps}`, `Superman Holds: 3 x 30s`];
+        } else if(dayIdx === 2) { // LEGS
+            workout = [`Goblet Squats: 4 x ${15+addedReps}`, `DB Lunges: 3 x ${10+addedReps} each`, `Calf Raises: 4 x 20`, `Wall Sit: 3 x 45s`];
+        } else if(dayIdx === 3) { // GLUTES/ABS
+            workout = [`Glute Bridges: 4 x ${20+addedReps}`, `DB Donkey Kicks: 3 x 15`, `Plank: 3 x ${40+currentDay}s`, `Bicycle Crunches: 3 x 20`];
         } else {
-            phase = "Phase 3: The Peak";
-            moves = [`Jump Squats: 4 x ${Math.floor(10 + (day/10))}`, `Walking Lunges: 4 x ${Math.floor(15 + (day/5))}`, `Diamond Pushups: 3 x ${Math.floor(5 + (day/15))}`, `Mountain Climbers: ${45 + day}s`];
+            workout = ["Active Recovery", "Light Walk", "Stretch & Hydrate", "Sleep 8+ Hours"];
         }
 
-        document.getElementById('phaseDisplay').innerText = phase;
-        document.getElementById('workoutList').innerHTML = moves.map(m => `<li class="flex items-center gap-3"><div class="w-2 h-2 bg-green-400 rounded-full"></div>${m}</li>`).join('');
+        document.getElementById('workoutList').innerHTML = workout.map(m => `<li class="flex items-center gap-3"><div class="w-2 h-2 bg-green-400 rounded-full"></div>${m}</li>`).join('');
     }
+
+    if(localStorage.getItem('bulkDay')) render();
 </script>
 
 </body>
-      </html>
-  
+</html>
